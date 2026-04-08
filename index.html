@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOSH Audiology - Clinical Supervision</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;display:flex;min-height:100vh;font-size:14px;color:#1e293b}
+#sidebar{width:215px;background:#0c2240;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:10}
+.s-head{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.09)}
+.s-eyebrow{font-size:9.5px;letter-spacing:3px;color:#7dbfe8;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.s-title{font-size:16px;font-weight:700;color:#fff;line-height:1.35}
+.s-nav{flex:1;padding-top:10px;overflow-y:auto}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:10px 18px;background:transparent;border:none;border-left:3px solid transparent;color:rgba(255,255,255,0.5);cursor:pointer;font-size:13px;text-align:left;font-family:inherit;transition:all 0.14s}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,0.05)}
+.nav-btn.active{color:#fff;background:rgba(125,191,232,0.14);border-left-color:#7dbfe8}
+.nav-icon{font-size:14px;width:18px;text-align:center;opacity:0.7}
+.s-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,0.08)}
+.s-coord{font-size:10.5px;color:rgba(255,255,255,0.28);margin-bottom:9px}
+.s-btns{display:flex;gap:6px}
+#main{margin-left:215px;flex:1;padding:28px 32px;min-height:100vh}
+.card{background:#fff;border-radius:10px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,0.07);margin-bottom:18px}
+.page-title{font-size:22px;font-weight:700;color:#0d2b4e;margin-bottom:4px}
+.page-sub{color:#64748b;font-size:13px;margin-bottom:24px}
+.btn{border:none;border-radius:7px;padding:9px 18px;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit;transition:opacity 0.13s;display:inline-block;text-align:center}
+.btn:hover{opacity:0.86}.btn:disabled{opacity:0.38;cursor:not-allowed;pointer-events:none}
+.btn-b{background:#0d2b4e;color:#fff}
+.btn-g{background:#166534;color:#fff}
+.btn-r{background:#fee2e2;color:#b91c1c}
+.btn-q{background:#f1f5f9;color:#475569}.btn-q:hover{background:#e2e8f0}
+.btn-sm{padding:6px 12px;font-size:12px}
+.inp{border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 11px;font-size:13.5px;color:#1e293b;background:#fff;width:100%;font-family:inherit;outline:none;transition:border-color 0.14s}
+.inp:focus{border-color:#3b82f6}
+.lbl{font-size:12.5px;font-weight:600;color:#374151;display:block;margin-bottom:5px}
+.fgroup{margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{padding:9px 12px;text-align:left;font-size:12px;font-weight:600;color:#64748b;letter-spacing:0.03em;border-bottom:2px solid #f1f5f9}
+td{padding:10px 12px;border-bottom:1px solid #f8fafc;vertical-align:middle}
+tr:hover td{background:#fafbfc}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.badge-green{background:#dcfce7;color:#166534}.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-amber{background:#fef3c7;color:#92400e}.badge-red{background:#fee2e2;color:#b91c1c}
+.badge-grey{background:#f1f5f9;color:#64748b}
+.prog-wrap{height:7px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.prog-bar{height:100%;border-radius:4px;transition:width 0.5s ease}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.accord-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;cursor:pointer;user-select:none;transition:background 0.1s}
+.accord-head:hover{background:#f8fafc}
+.accord-body{display:none;border-top:1px solid #f1f5f9}
+.accord-body.open{display:block}
+.abs-card{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;margin-bottom:8px}
+#toast{position:fixed;bottom:20px;right:20px;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 4px 18px rgba(0,0,0,0.22);display:none;z-index:999}
+.avatar{width:34px;height:34px;border-radius:7px;background:#0d2b4e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0}
+.realloc-card{background:#fefce8;border:1px solid #fde68a;border-radius:9px;padding:14px 16px;margin-bottom:10px}
+.sticky-col{position:sticky;left:0;z-index:1}
+.matrix-wrap{overflow-x:auto}
+.hidden{display:none!important}
+.section{animation:fin 0.22s ease}
+@keyframes fin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.stat-card{background:#fff;border-radius:10px;padding:20px 22px;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+.stat-label{font-size:11.5px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px}
+.stat-value{font-size:38px;font-weight:700;line-height:1}
+.stat-sub{font-size:12px;color:#94a3b8;margin-top:6px}
+.date-chip{display:inline-flex;align-items:center;gap:5px;background:#eff6ff;color:#1d4ed8;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600}
+.date-chip.overdue{background:#fee2e2;color:#b91c1c}
+.info-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:12px 16px;font-size:13px;color:#075985;margin-bottom:18px}
+.save-banner{background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px 16px;font-size:13px;color:#92400e;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="s-head">
+    <div class="s-eyebrow">GOSH Audiology</div>
+    <div class="s-title">Clinical<br>Supervision</div>
+  </div>
+  <div class="s-nav">
+    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">&#9673;</span>Dashboard</button>
+    <button class="nav-btn" data-view="plan"><span class="nav-icon">&#8862;</span>Quarterly Plan</button>
+    <button class="nav-btn" data-view="sickday"><span class="nav-icon">&#9888;</span>Sick / Leave</button>
+    <button class="nav-btn" data-view="log"><span class="nav-icon">&#10003;</span>Log Session</button>
+    <button class="nav-btn" data-view="matrix"><span class="nav-icon">&#8863;</span>Matrix</button>
+  </div>
+  <div class="s-foot">
+    <div class="s-coord">Coordinator: Komal Patel</div>
+    <div class="s-btns">
+      <button class="btn btn-q btn-sm" style="flex:1" onclick="exportData()">Export</button>
+      <label style="flex:1;cursor:pointer">
+        <span class="btn btn-q btn-sm" style="display:block;text-align:center">Import</span>
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+    </div>
+  </div>
+</nav>
+<main id="main">
+  <div id="view-dashboard" class="section"></div>
+  <div id="view-plan" class="section hidden"></div>
+  <div id="view-sickday" class="section hidden"></div>
+  <div id="view-log" class="section hidden"></div>
+  <div id="view-matrix" class="section hidden"></div>
+</main>
+<div id="toast"></div>
+<script>
+var DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+var CLINICS = [
+  {id:"apd",name:"APD",days:["Thursday"],note:"Thu AM"},
+  {id:"abr",name:"ABR/ASSR",days:["Tuesday","Wednesday"],note:"Tue all day - Wed PM"},
+  {id:"consultant",name:"Consultant",days:["Monday","Tuesday","Wednesday","Thursday"],note:"Rajput Tue - Chorbachi Wed/Thu - Hendricks Mon/Wed"},
+  {id:"craniofacial",name:"Craniofacial",days:["Wednesday"],note:"Wed AM"},
+  {id:"cleft",name:"Cleft",days:["Monday"],note:"Mon AM"},
+  {id:"cf",name:"Cystic Fibrosis",days:["Wednesday"],note:"Wed AM"},
+  {id:"ent",name:"ENT",days:["Monday","Tuesday","Wednesday","Friday"],note:"Mon AM - Tue all day - Wed all day - Fri AM"},
+  {id:"haemonc",name:"Haem Onc",days:["Thursday"],note:"Thu PM (audio-led)"},
+  {id:"balance",name:"Balance",days:["Monday","Thursday"],note:"Mon all day - Thu PM"},
+  {id:"hearingaids",name:"Hearing Aids",days:["Monday","Friday"],note:"Mon PM - Fri all day"},
+  {id:"baha",name:"BAHA",days:["Monday","Tuesday","Wednesday","Thursday","Friday"],note:"All week"},
+  {id:"cortical",name:"Cortical",days:["Wednesday"],note:"Wed AM"},
+  {id:"research",name:"Research",days:["Wednesday"],note:"Wed AM"}
+];
+var CLINICIANS = [
+  {id:"joseph",name:"Joseph Schneck",initials:"JS",workDays:["Monday","Tuesday","Wednesday","Thursday","Friday"],workNote:"Mon-Fri AM only",
+   clinics:["apd","abr","consultant","craniofacial","cf","cleft","ent","haemonc","balance","hearingaids","baha","cortical","research"]},
+  {id:"brinda",name:"Brinda Anandanadarjah",initials:"BA",workDays:["Tuesday","Wednesday","Thursday","Friday"],workNote:"Tue all day - Wed 09:30-13:30 - Thu-Fri all day",
+   clinics:["apd","abr","consultant","craniofacial","cf","ent","haemonc","balance","hearingaids","baha","cortical","research"]},
+  {id:"thomas",name:"Thomas Andrea",initials:"TA",workDays:["Monday","Thursday","Friday"],workNote:"Mon - Thu (admin) - Fri AM",
+   clinics:["abr","consultant","ent","haemonc","hearingaids","cleft","baha","research"]},
+  {id:"helen",name:"Helen Oke",initials:"HO",workDays:["Monday","Tuesday","Thursday","Friday"],workNote:"Mon-Fri - day off Wed",
+   clinics:["consultant","craniofacial","cf","ent","haemonc","balance","hearingaids","baha","cleft"]},
+  {id:"nicola",name:"Nicola Guderley",initials:"NG",workDays:["Tuesday","Wednesday","Thursday","Friday"],workNote:"Tue-Fri",
+   clinics:["apd","abr","consultant","craniofacial","cf","ent","haemonc","balance","hearingaids","baha","cortical","research"]},
+  {id:"herra",name:"Herra Bhutta",initials:"HB",workDays:["Monday","Tuesday","Wednesday","Thursday"],workNote:"Mon-Thu",
+   clinics:["apd","abr","consultant","craniofacial","cf","ent","cleft","haemonc","balance","hearingaids","baha","cortical","research"]},
+  {id:"sahil",name:"Sahil Thacker",initials:"ST",workDays:["Monday","Tuesday","Wednesday","Thursday"],workNote:"Mon-Thu",
+   clinics:["apd","abr","consultant","craniofacial","cf","ent","cleft","haemonc","balance","hearingaids","baha"]},
+  {id:"komal",name:"Komal Patel",initials:"KP",workDays:["Tuesday","Wednesday"],workNote:"Tue-Wed (Coordinator)",isCoordinator:true,
+   clinics:["abr","consultant","craniofacial","cf","ent","haemonc","baha"]},
+  {id:"lynn",name:"Lynn Megabrane",initials:"LM",workDays:["Tuesday","Wednesday","Thursday","Friday"],workNote:"Tue-Fri",
+   clinics:["apd","abr","consultant","craniofacial","cf","ent","haemonc","balance","hearingaids","baha","cortical","research"]},
+  {id:"amrita",name:"Amrita Sidhu",initials:"AS",workDays:["Monday","Tuesday","Thursday","Friday"],workNote:"Mon-Fri - day off Wed",
+   clinics:["abr","consultant","craniofacial","cf","ent","haemonc","hearingaids","baha"]},
+  {id:"faiza",name:"Faiza Younis",initials:"FY",workDays:["Monday","Tuesday","Wednesday","Thursday"],workNote:"Mon-Thu 09:30-17:30",
+   clinics:["abr","consultant","craniofacial","cf","ent","cleft","haemonc","hearingaids","baha"]},
+  {id:"matthew",name:"Matthew Hopley",initials:"MH",workDays:["Monday","Tuesday","Thursday","Friday"],workNote:"30 hrs: Mon - Tue - Thu - Fri",
+   clinics:["consultant","craniofacial","cf","ent","cleft","haemonc","hearingaids","baha"]}
+];
+
+// In-memory state only - no localStorage
+var plans = [];
+var completions = [];
+var absences = [];
+var unsaved = false;
+
+function markUnsaved() {
+unsaved = true;
+}
+
+function exportData() {
+var data = JSON.stringify({plans:plans,completions:completions,absences:absences},null,2);
+var blob = new Blob([data],{type:“application/json”});
+var a = document.createElement(“a”);
+a.href = URL.createObjectURL(blob);
+a.download = “GOSH_Supervision_Backup.json”;
+a.click();
+unsaved = false;
+showToast(“Data exported - keep this file safe!”);
+}
+
+function importData(e) {
+var file = e.target.files[0];
+if (!file) return;
+var r = new FileReader();
+r.onload = function(ev) {
+try {
+var d = JSON.parse(ev.target.result);
+if (d.plans) plans = d.plans;
+if (d.completions) completions = d.completions;
+if (d.absences) absences = d.absences;
+unsaved = false;
+renderCurrentView();
+showToast(“Data imported successfully”);
+} catch(err) {
+showToast(“Invalid backup file”,“err”);
+}
+};
+r.readAsText(file);
+e.target.value = “”;
+}
+
+function uid() { return Date.now()+”-”+Math.random().toString(36).slice(2,7); }
+function esc(s) { return String(s||””).replace(/&/g,”&”).replace(/</g,”<”).replace(/>/g,”>”).replace(/”/g,”"”); }
+function getClin(id) { for(var i=0;i<CLINICIANS.length;i++){if(CLINICIANS[i].id===id)return CLINICIANS[i];} return null; }
+function getCl(id) { for(var i=0;i<CLINICS.length;i++){if(CLINICS[i].id===id)return CLINICS[i];} return null; }
+function dayName(s) {
+if (!s) return null;
+var d = new Date(s+“T12:00:00”);
+return DAYS[d.getDay()-1] || null;
+}
+function fmtDate(s) {
+if (!s) return “-”;
+return new Date(s+“T12:00:00”).toLocaleDateString(“en-GB”,{day:“numeric”,month:“short”,year:“numeric”});
+}
+function fmtDay(s) {
+if (!s) return “-”;
+return new Date(s+“T12:00:00”).toLocaleDateString(“en-GB”,{weekday:“short”,day:“numeric”,month:“short”});
+}
+function todayStr() { return new Date().toISOString().split(“T”)[0]; }
+function isPlanDone(pid) {
+for(var i=0;i<completions.length;i++){if(completions[i].planId===pid)return true;}
+return false;
+}
+function eligibleSupervisors(superviseeId, clinicId) {
+var c = getCl(clinicId);
+var result = [];
+for(var i=0;i<CLINICIANS.length;i++){
+var s = CLINICIANS[i];
+if(s.id===superviseeId) continue;
+if(s.clinics.indexOf(clinicId)<0) continue;
+var ok = false;
+for(var j=0;j<c.days.length;j++){if(s.workDays.indexOf(c.days[j])>=0){ok=true;break;}}
+if(ok) result.push(s);
+}
+return result;
+}
+function quarterRange(q) {
+var parts = q.split(”-Q”);
+var yr = parseInt(parts[0]);
+var qn = parseInt(parts[1]);
+var sm = (qn-1)*3;
+return {start:new Date(yr,sm,1),end:new Date(yr,sm+3,0)};
+}
+function datesInQuarter(quarter, dayNames) {
+var range = quarterRange(quarter);
+var results = [];
+var cur = new Date(range.start);
+while(cur<=range.end){
+var d = cur.getDay();
+if(d>=1&&d<=5){
+var n = DAYS[d-1];
+if(dayNames.indexOf(n)>=0) results.push(cur.toISOString().split(“T”)[0]);
+}
+cur.setDate(cur.getDate()+1);
+}
+return results;
+}
+function allocateDate(plan, quarter, contextPlans) {
+var clinic = getCl(plan.clinicId);
+var supervisee = getClin(plan.superviseeId);
+var supervisor = getClin(plan.supervisorId);
+if(!clinic||!supervisee||!supervisor) return null;
+var validDays = [];
+for(var i=0;i<clinic.days.length;i++){
+var d = clinic.days[i];
+if(supervisee.workDays.indexOf(d)>=0 && supervisor.workDays.indexOf(d)>=0) validDays.push(d);
+}
+if(!validDays.length) return null;
+var allDates = datesInQuarter(quarter, validDays);
+if(!allDates.length) return null;
+var td = todayStr();
+var pool = [];
+for(var i=0;i<allDates.length;i++){if(allDates[i]>=td)pool.push(allDates[i]);}
+if(!pool.length) pool = allDates;
+var range = quarterRange(quarter);
+var totalMs = range.end - range.start || 1;
+var seed = 0;
+for(var i=0;i<plan.id.length;i++) seed += plan.id.charCodeAt(i);
+var targetPos = (seed%20)/20;
+var scored = [];
+for(var i=0;i<pool.length;i++){
+var date = pool[i];
+var load = 0;
+for(var j=0;j<contextPlans.length;j++){
+var p = contextPlans[j];
+if(p.id===plan.id) continue;
+if(p.plannedDate!==date) continue;
+if(p.superviseeId===plan.superviseeId||p.supervisorId===plan.supervisorId||p.superviseeId===plan.supervisorId||p.supervisorId===plan.superviseeId) load++;
+}
+var pos = (new Date(date+“T12:00:00”)-range.start)/totalMs;
+scored.push({date:date,score:load*10+Math.abs(pos-targetPos)});
+}
+scored.sort(function(a,b){return a.score-b.score;});
+return scored.length ? scored[0].date : null;
+}
+
+function showToast(msg,type) {
+var t = document.getElementById(“toast”);
+t.textContent = (type===“err”?“X “:“OK “)+msg;
+t.style.cssText = “background:”+(type===“err”?”#991b1b”:”#14532d”)+”;color:#fff;display:block;position:fixed;bottom:20px;right:20px;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 4px 18px rgba(0,0,0,0.22);z-index:999”;
+clearTimeout(t._t);
+t._t = setTimeout(function(){t.style.display=“none”;},4000);
+}
+
+var currentView = “dashboard”;
+function showView(v) {
+currentView = v;
+var btns = document.querySelectorAll(”.nav-btn”);
+for(var i=0;i<btns.length;i++) btns[i].classList.toggle(“active”,btns[i].dataset.view===v);
+var views = document.querySelectorAll(”#main > div”);
+for(var i=0;i<views.length;i++) views[i].classList.add(“hidden”);
+document.getElementById(“view-”+v).classList.remove(“hidden”);
+renderCurrentView();
+}
+function renderCurrentView() {
+if(currentView===“dashboard”) renderDashboard();
+else if(currentView===“plan”) renderPlan();
+else if(currentView===“sickday”) renderSickday();
+else if(currentView===“log”) renderLog();
+else if(currentView===“matrix”) renderMatrix();
+}
+var navBtns = document.querySelectorAll(”.nav-btn”);
+for(var i=0;i<navBtns.length;i++){
+(function(btn){btn.addEventListener(“click”,function(){showView(btn.dataset.view);});})(navBtns[i]);
+}
+
+// SAVE REMINDER BANNER
+function saveBanner() {
+if(!unsaved) return “”;
+return ‘<div class="save-banner">You have unsaved changes. <button class="btn btn-b btn-sm" onclick="exportData()">Export to save</button></div>’;
+}
+
+// DASHBOARD
+function renderDashboard() {
+var totalReq = 0;
+for(var i=0;i<CLINICIANS.length;i++) totalReq += CLINICIANS[i].clinics.length;
+var totalDone = completions.length;
+var pct = totalReq>0 ? Math.round(totalDone/totalReq*100) : 0;
+var td = todayStr();
+var now = new Date();
+var mon = new Date(now); mon.setDate(now.getDate()-((now.getDay()||7)-1));
+var fri = new Date(mon); fri.setDate(mon.getDate()+4);
+var monS = mon.toISOString().split(“T”)[0];
+var friS = fri.toISOString().split(“T”)[0];
+var thisWeek = []; var overdue = [];
+for(var i=0;i<plans.length;i++){
+var p = plans[i];
+if(!p.plannedDate||isPlanDone(p.id)) continue;
+if(p.plannedDate>=monS&&p.plannedDate<=friS) thisWeek.push(p);
+if(p.plannedDate<td) overdue.push(p);
+}
+
+var h = saveBanner();
+h += ‘<h1 class="page-title">Dashboard</h1>’;
+h += ‘<p class="page-sub">Each clinician must be supervised in every clinic they cover - once per year.</p>’;
+h += ‘<div class="g3" style="margin-bottom:20px">’;
+h += ‘<div class="stat-card"><div class="stat-label">Sessions Completed</div><div class="stat-value" style="color:#0d2b4e">’+totalDone+’</div><div class="stat-sub">of ‘+totalReq+’ required</div></div>’;
+h += ‘<div class="stat-card"><div class="stat-label">Overall Progress</div><div class=“stat-value” style=“color:’+(pct===100?”#166534”:”#2563eb”)+’”>’+pct+’%</div><div class="stat-sub">towards annual target</div></div>’;
+h += ‘<div class="stat-card"><div class="stat-label">Due This Week</div><div class=“stat-value” style=“color:’+(thisWeek.length>0?”#b45309”:”#64748b”)+’”>’+thisWeek.length+’</div><div class="stat-sub">’+(overdue.length>0?’<span style="color:#b91c1c;font-weight:600">’+overdue.length+’ overdue</span>’:“None overdue”)+’</div></div>’;
+h += ‘</div>’;
+
+if(thisWeek.length>0){
+thisWeek.sort(function(a,b){return a.plannedDate.localeCompare(b.plannedDate);});
+h += ‘<div class="card" style="margin-bottom:18px"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:14px">This Week's Sessions</div>’;
+h += ‘<table><thead><tr><th>Date</th><th>Supervisee</th><th>Clinic</th><th>Supervisor</th></tr></thead><tbody>’;
+for(var i=0;i<thisWeek.length;i++){
+var p=thisWeek[i];
+h += ‘<tr><td><span class="date-chip">’+fmtDay(p.plannedDate)+’</span></td><td style="font-weight:500">’+esc(getClin(p.superviseeId)?getClin(p.superviseeId).name:””)+’</td><td>’+esc(getCl(p.clinicId)?getCl(p.clinicId).name:””)+’</td><td>’+esc(getClin(p.supervisorId)?getClin(p.supervisorId).name:“TBC”)+’</td></tr>’;
+}
+h += ‘</tbody></table></div>’;
+}
+
+if(overdue.length>0){
+overdue.sort(function(a,b){return a.plannedDate.localeCompare(b.plannedDate);});
+h += ‘<div class="card" style="margin-bottom:18px;border-left:3px solid #f87171"><div style="font-size:15px;font-weight:600;color:#b91c1c;margin-bottom:14px">Overdue Sessions</div>’;
+h += ‘<table><thead><tr><th>Planned Date</th><th>Supervisee</th><th>Clinic</th><th>Supervisor</th></tr></thead><tbody>’;
+for(var i=0;i<overdue.length;i++){
+var p=overdue[i];
+h += ‘<tr><td><span class="date-chip overdue">’+fmtDate(p.plannedDate)+’</span></td><td style="font-weight:500">’+esc(getClin(p.superviseeId)?getClin(p.superviseeId).name:””)+’</td><td>’+esc(getCl(p.clinicId)?getCl(p.clinicId).name:””)+’</td><td>’+esc(getClin(p.supervisorId)?getClin(p.supervisorId).name:“TBC”)+’</td></tr>’;
+}
+h += ‘</tbody></table></div>’;
+}
+
+h += ‘<div class="card"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:18px">Individual Progress</div><div class="g2">’;
+for(var i=0;i<CLINICIANS.length;i++){
+var c=CLINICIANS[i];
+var done=0; for(var j=0;j<completions.length;j++){if(completions[j].superviseeId===c.id)done++;}
+var p=c.clinics.length>0?Math.round(done/c.clinics.length*100):0;
+var col=p===100?”#16a34a”:p>50?”#2563eb”:”#93c5fd”;
+h += ‘<div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13.5px;font-weight:500">’+esc(c.name)+’</span><span style="font-size:12px;color:#64748b">’+done+’/’+c.clinics.length+’</span></div><div class="prog-wrap"><div class="prog-bar" style="width:'+p+'%;background:'+col+'"></div></div></div>’;
+}
+h += ‘</div></div>’;
+
+var upcoming = [];
+for(var i=0;i<absences.length;i++){if(absences[i].date>=td)upcoming.push(absences[i]);}
+upcoming.sort(function(a,b){return a.date.localeCompare(b.date);});
+if(upcoming.length>0){
+h += ‘<div class="card"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:14px">Upcoming Absences</div>’;
+for(var i=0;i<Math.min(upcoming.length,5);i++){
+var a=upcoming[i]; var c=getClin(a.clinicianId);
+h += ‘<div class=“abs-card” style=“background:’+(a.type===“sick”?”#fef2f2”:”#fffbeb”)+’;border-left:3px solid ‘+(a.type===“sick”?”#f87171”:”#fbbf24”)+’”>’;
+h += ‘<div><strong>’+esc(c?c.name:””)+’</strong> - ‘+(a.type===“sick”?“Sick leave”:“Annual leave”)+’ - ‘+fmtDay(a.date)+’</div></div>’;
+}
+h += ‘</div>’;
+}
+document.getElementById(“view-dashboard”).innerHTML = h;
+}
+
+// QUARTERLY PLAN
+var planQuarter = (function(){var n=new Date();return n.getFullYear()+”-Q”+Math.ceil((n.getMonth()+1)/3);})();
+var expandedClinicians = {};
+
+function renderPlan() {
+var quarters = [];
+for(var y=2025;y<=2027;y++) for(var q=1;q<=4;q++) quarters.push(y+”-Q”+q);
+var qPlans = []; for(var i=0;i<plans.length;i++){if(plans[i].quarter===planQuarter)qPlans.push(plans[i]);}
+var undated = 0; for(var i=0;i<qPlans.length;i++){if(!qPlans[i].plannedDate&&!isPlanDone(qPlans[i].id))undated++;}
+
+var qOpts = “”;
+for(var i=0;i<quarters.length;i++) qOpts += ‘<option’+(quarters[i]===planQuarter?” selected”:””)+’>’+quarters[i]+’</option>’;
+
+var h = saveBanner();
+h += ‘<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px">’;
+h += ‘<div><h1 class="page-title">Quarterly Plan</h1><p class="page-sub" style="margin-bottom:0">Dates auto-assigned based on clinic schedules and working patterns.</p></div>’;
+h += ‘<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">’;
+h += ‘<select class="inp" style="width:auto" onchange="planQuarter=this.value;expandedClinicians={};renderPlan()">’+qOpts+’</select>’;
+h += ‘<button class="btn btn-b" onclick="autoGenerate()">Auto-Generate with Dates</button>’;
+if(undated>0) h += ‘<button class="btn btn-q" onclick="fillMissingDates()">Fill ‘+undated+’ Missing Dates</button>’;
+h += ‘<button class="btn btn-r" onclick="clearQuarter()">Clear Quarter</button>’;
+h += ‘</div></div>’;
+
+if(qPlans.length===0){
+h += ‘<div class="info-box">How date allocation works: For each clinician and clinic pair, the system checks which weekdays the clinic runs, confirms both people work that day, then picks a date spread evenly across the quarter.</div>’;
+h += ‘<div class="card" style="text-align:center;padding:64px 32px;color:#94a3b8"><div style="font-size:40px;margin-bottom:12px">[ ]</div><div style="font-size:16px;font-weight:600;margin-bottom:6px">No plan yet for ‘+planQuarter+’</div><div style="font-size:13px">Click Auto-Generate with Dates to create a full scheduled supervision plan.</div></div>’;
+} else {
+var total=qPlans.length;
+var done=0; for(var i=0;i<completions.length;i++){for(var j=0;j<qPlans.length;j++){if(completions[i].planId===qPlans[j].id){done++;break;}}}
+var dated=0; for(var i=0;i<qPlans.length;i++){if(qPlans[i].plannedDate)dated++;}
+h += ‘<div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">’;
+h += ‘<span class="badge badge-green">’+done+’ completed</span>’;
+h += ‘<span class="badge badge-blue">’+dated+’ scheduled</span>’;
+if(undated>0) h += ‘<span class="badge badge-amber">’+undated+’ need dates</span>’;
+h += ‘<span class="badge badge-grey">’+total+’ total</span></div>’;
+
+```
+for(var ci=0;ci<CLINICIANS.length;ci++){
+  var c = CLINICIANS[ci];
+  var sessions = []; for(var i=0;i<qPlans.length;i++){if(qPlans[i].superviseeId===c.id)sessions.push(qPlans[i]);}
+  if(!sessions.length) continue;
+  var cdone=0; for(var i=0;i<sessions.length;i++){if(isPlanDone(sessions[i].id))cdone++;}
+  var cp=sessions.length>0?Math.round(cdone/sessions.length*100):0;
+  var open=expandedClinicians[c.id]||false;
+  sessions.sort(function(a,b){return (a.plannedDate||"9999").localeCompare(b.plannedDate||"9999");});
+
+  h += '<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">';
+  h += '<div class="accord-head" onclick="toggleAccord(\''+c.id+'\')">';
+  h += '<div style="display:flex;align-items:center;gap:12px">';
+  h += '<div class="avatar">'+esc(c.initials)+'</div>';
+  h += '<div><div style="font-weight:600;font-size:15px;color:#0d2b4e">'+esc(c.name)+'</div><div style="font-size:12px;color:#94a3b8;margin-top:2px">'+esc(c.workNote)+'</div></div>';
+  h += '</div>';
+  h += '<div style="display:flex;align-items:center;gap:14px">';
+  h += '<span style="font-size:13px;color:#64748b">'+cdone+'/'+sessions.length+' complete</span>';
+  h += '<div class="prog-wrap" style="width:80px"><div class="prog-bar" style="width:'+cp+'%;background:#16a34a"></div></div>';
+  h += '<span style="color:#94a3b8;font-size:16px;display:inline-block;transform:rotate('+(open?"180":"0")+'deg)">&#9662;</span>';
+  h += '</div></div>';
+  h += '<div class="accord-body'+(open?" open":"")+'" id="accord-'+c.id+'">';
+  h += '<div style="overflow-x:auto"><table><thead><tr><th>Clinic</th><th>Date</th><th>Day</th><th>Supervisor</th><th>Status</th><th></th></tr></thead><tbody>';
+
+  for(var si=0;si<sessions.length;si++){
+    var plan=sessions[si];
+    var clinic=getCl(plan.clinicId);
+    var pdone=isPlanDone(plan.id);
+    var pool=eligibleSupervisors(c.id,plan.clinicId);
+    var overdue=plan.plannedDate&&plan.plannedDate<todayStr()&&!pdone;
+    var supOpts='<option value="">- assign -</option>';
+    for(var pi=0;pi<pool.length;pi++) supOpts+='<option value="'+pool[pi].id+'"'+(pool[pi].id===plan.supervisorId?" selected":"")+'>'+esc(pool[pi].name)+'</option>';
+    h += '<tr>';
+    h += '<td><div style="font-weight:500">'+esc(clinic?clinic.name:"")+'</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">'+esc(clinic?clinic.note:"")+'</div></td>';
+    h += '<td>'+(pdone?'<span class="date-chip">'+fmtDate(plan.plannedDate)+'</span>':'<input type="date" class="inp" style="width:auto;font-size:12.5px" value="'+(plan.plannedDate||"")+'" onchange="updatePlanDate(\''+plan.id+'\',this.value)">')+(overdue?'<div style="font-size:11px;color:#b91c1c;margin-top:2px">Overdue</div>':"")+'</td>';
+    h += '<td style="font-size:12.5px;color:#64748b">'+(plan.plannedDate?dayName(plan.plannedDate)||"-":"-")+'</td>';
+    h += '<td>'+(pdone?esc(getClin(plan.supervisorId)?getClin(plan.supervisorId).name:"-"):'<select class="inp" style="width:auto;font-size:12.5px" onchange="updatePlanSupervisor(\''+plan.id+'\',this.value)">'+supOpts+'</select>')+'</td>';
+    h += '<td><span class="badge '+(pdone?"badge-green":plan.plannedDate?"badge-blue":"badge-amber")+'">'+(pdone?"Done":plan.plannedDate?"Scheduled":"Unscheduled")+'</span></td>';
+    h += '<td>'+(pdone?"":'<button onclick="deletePlan(\''+plan.id+'\')" style="background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:16px;padding:2px 6px">x</button>')+'</td>';
+    h += '</tr>';
+  }
+  h += '</tbody></table></div></div></div>';
+}
+```
+
+}
+document.getElementById(“view-plan”).innerHTML = h;
+}
+
+function toggleAccord(id){expandedClinicians[id]=!expandedClinicians[id];renderPlan();}
+
+function autoGenerate(){
+var existing = {};
+for(var i=0;i<plans.length;i++){if(plans[i].quarter===planQuarter)existing[plans[i].superviseeId+”::”+plans[i].clinicId]=true;}
+var newPlans = [];
+for(var ci=0;ci<CLINICIANS.length;ci++){
+var supervisee=CLINICIANS[ci];
+for(var cli=0;cli<supervisee.clinics.length;cli++){
+var clinicId=supervisee.clinics[cli];
+if(existing[supervisee.id+”::”+clinicId]) continue;
+var pool=eligibleSupervisors(supervisee.id,clinicId);
+if(!pool.length) continue;
+var best=pool[0]; var bestCount=999;
+for(var pi=0;pi<pool.length;pi++){
+var cnt=0;
+for(var pj=0;pj<plans.length;pj++){if(plans[pj].quarter===planQuarter&&plans[pj].supervisorId===pool[pi].id)cnt++;}
+for(var pj=0;pj<newPlans.length;pj++){if(newPlans[pj].supervisorId===pool[pi].id)cnt++;}
+if(cnt<bestCount){bestCount=cnt;best=pool[pi];}
+}
+newPlans.push({id:uid(),superviseeId:supervisee.id,clinicId:clinicId,supervisorId:best.id,quarter:planQuarter,plannedDate:null});
+}
+}
+var ctx = [];
+for(var i=0;i<plans.length;i++){if(plans[i].quarter===planQuarter)ctx.push(plans[i]);}
+for(var i=0;i<newPlans.length;i++) ctx.push(newPlans[i]);
+for(var i=0;i<newPlans.length;i++) newPlans[i].plannedDate=allocateDate(newPlans[i],planQuarter,ctx);
+var undatedExisting=[];
+for(var i=0;i<plans.length;i++){if(plans[i].quarter===planQuarter&&!plans[i].plannedDate&&!isPlanDone(plans[i].id))undatedExisting.push(plans[i]);}
+for(var i=0;i<undatedExisting.length;i++) undatedExisting[i].plannedDate=allocateDate(undatedExisting[i],planQuarter,ctx);
+for(var i=0;i<newPlans.length;i++) plans.push(newPlans[i]);
+var dated=0; for(var i=0;i<newPlans.length;i++){if(newPlans[i].plannedDate)dated++;}
+var fail=newPlans.length-dated;
+markUnsaved();
+expandedClinicians={};
+for(var i=0;i<CLINICIANS.length;i++) expandedClinicians[CLINICIANS[i].id]=true;
+renderPlan();
+showToast(newPlans.length+” sessions created - “+dated+” auto-dated”+(fail>0?” - “+fail+” unresolvable”:””));
+}
+
+function fillMissingDates(){
+var undated=[];
+for(var i=0;i<plans.length;i++){if(plans[i].quarter===planQuarter&&!plans[i].plannedDate&&!isPlanDone(plans[i].id))undated.push(plans[i]);}
+var ctx=[];for(var i=0;i<plans.length;i++){if(plans[i].quarter===planQuarter)ctx.push(plans[i]);}
+var count=0;
+for(var i=0;i<undated.length;i++){var d=allocateDate(undated[i],planQuarter,ctx);if(d){undated[i].plannedDate=d;count++;}}
+markUnsaved();renderPlan();showToast(count+” date(s) filled”);
+}
+function clearQuarter(){
+if(!confirm(“Clear ALL planned sessions for “+planQuarter+”?”)) return;
+var keep=[];for(var i=0;i<plans.length;i++){if(plans[i].quarter!==planQuarter)keep.push(plans[i]);}
+plans=keep;markUnsaved();expandedClinicians={};renderPlan();showToast(“Quarter cleared”,“err”);
+}
+function updatePlanSupervisor(pid,sid){for(var i=0;i<plans.length;i++){if(plans[i].id===pid){plans[i].supervisorId=sid;break;}}markUnsaved();}
+function updatePlanDate(pid,date){for(var i=0;i<plans.length;i++){if(plans[i].id===pid){plans[i].plannedDate=date||null;break;}}markUnsaved();renderPlan();}
+function deletePlan(pid){var keep=[];for(var i=0;i<plans.length;i++){if(plans[i].id!==pid)keep.push(plans[i]);}plans=keep;markUnsaved();renderPlan();}
+
+// SICK DAY
+var sickState={clinicianId:””,date:todayStr(),type:“sick”,stage:“form”,reallocs:[]};
+
+function renderSickday(){
+var s=sickState;
+var clinOpts=’<option value="">Select clinician…</option>’;
+for(var i=0;i<CLINICIANS.length;i++) clinOpts+=’<option value=”’+CLINICIANS[i].id+’”’+(CLINICIANS[i].id===s.clinicianId?” selected”:””)+’>’+esc(CLINICIANS[i].name)+’</option>’;
+var h=saveBanner();
+h+=’<h1 class="page-title">Sick Day / Leave</h1><p class="page-sub">Mark someone absent and automatically reallocate any supervision sessions they were due to cover.</p>’;
+h+=’<div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start">’;
+h+=’<div class="card"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:18px">Record Absence</div>’;
+h+=’<div class="fgroup"><label class="lbl">Clinician</label><select class="inp" onchange="sickState.clinicianId=this.value;sickState.stage=\'form\';renderSickday()">’+clinOpts+’</select></div>’;
+h+=’<div class="fgroup"><label class="lbl">Date of Absence</label><input type="date" class="inp" value="'+s.date+'" onchange="sickState.date=this.value;sickState.stage=\'form\';renderSickday()"></div>’;
+h+=’<div class="fgroup"><label class="lbl">Type</label><select class="inp" onchange="sickState.type=this.value"><option value=“sick”’+(s.type===“sick”?” selected”:””)+’>Sick Leave</option><option value=“annual”’+(s.type===“annual”?” selected”:””)+’>Annual Leave</option><option value=“other”’+(s.type===“other”?” selected”:””)+’>Other</option></select></div>’;
+h+=’<button class=“btn btn-b” style=“width:100%”’+((!s.clinicianId||!s.date)?” disabled”:””)+’ onclick=“analyseSick()”>Analyse and Reallocate</button></div>’;
+h+=’<div>’;
+if(s.stage===“review”){
+var person=getClin(s.clinicianId);
+h+=’<div class="card"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:4px">Reallocation Review</div>’;
+h+=’<p style="font-size:13px;color:#64748b;margin-bottom:16px"><strong>’+esc(person?person.name:””)+’</strong> - ‘+fmtDay(s.date)+’ - ‘+(s.type===“sick”?“Sick leave”:s.type===“annual”?“Annual leave”:“Absence”)+’</p>’;
+if(s.reallocs.length===0){
+h+=’<div style="padding:24px 0;text-align:center;color:#64748b;font-size:14px">No supervision sessions assigned to this clinician on this date.<br><br><button class="btn btn-g" onclick="confirmSick()">Record Absence Only</button></div>’;
+} else {
+h+=’<div style="font-size:13px;font-weight:600;margin-bottom:12px">’+s.reallocs.length+’ session(s) need a new supervisor:</div>’;
+for(var i=0;i<s.reallocs.length;i++){
+var r=s.reallocs[i];
+var avOpts=””;for(var j=0;j<r.available.length;j++) avOpts+=’<option value=”’+r.available[j].id+’”’+(r.available[j].id===r.chosenId?” selected”:””)+’>’+esc(r.available[j].name)+’</option>’;
+h+=’<div class="realloc-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">’;
+h+=’<div><span style="font-weight:600;font-size:14px">’+esc(r.supervisee?r.supervisee.name:””)+’</span><span style="font-size:13px;color:#64748b"> - ‘+esc(r.clinic?r.clinic.name:””)+’</span></div>’;
+h+=(r.available.length===0?’<span style="font-size:12.5px;color:#b91c1c;font-weight:600">No available supervisor on this day</span>’:’<select class="inp" style="width:auto;font-size:13px" onchange="sickState.reallocs['+i+'].chosenId=this.value">’+avOpts+’</select>’);
+h+=’</div></div>’;
+}
+h+=’<button class="btn btn-g" style="margin-top:8px" onclick="confirmSick()">Confirm and Save All Changes</button>’;
+}
+h+=’</div>’;
+}
+h+=’</div></div>’;
+var log=absences.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,10);
+if(log.length>0){
+h+=’<div class="card" style="margin-top:20px"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:14px">Absence Log</div>’;
+h+=’<table><thead><tr><th>Clinician</th><th>Date</th><th>Type</th><th></th></tr></thead><tbody>’;
+for(var i=0;i<log.length;i++){
+var a=log[i]; var c=getClin(a.clinicianId);
+h+=’<tr><td style="font-weight:500">’+esc(c?c.name:””)+’</td><td>’+fmtDate(a.date)+’</td><td><span class=“badge ‘+(a.type===“sick”?“badge-red”:“badge-blue”)+’”>’+(a.type===“sick”?“Sick”:“Annual Leave”)+’</span></td><td><button class="btn btn-q btn-sm" onclick="deleteAbsence(\''+a.id+'\')">Remove</button></td></tr>’;
+}
+h+=’</tbody></table></div>’;
+}
+document.getElementById(“view-sickday”).innerHTML=h;
+}
+
+function analyseSick(){
+var s=sickState; var dn=dayName(s.date);
+if(!dn||!s.clinicianId) return;
+var affected=[];
+for(var i=0;i<plans.length;i++){
+var p=plans[i];
+if(p.supervisorId!==s.clinicianId||isPlanDone(p.id)) continue;
+if(p.plannedDate?p.plannedDate===s.date:(getCl(p.clinicId)?getCl(p.clinicId).days.indexOf(dn)>=0:false)) affected.push(p);
+}
+s.reallocs=[];
+for(var i=0;i<affected.length;i++){
+var plan=affected[i]; var c2=getCl(plan.clinicId); var supervisee=getClin(plan.superviseeId);
+var available=[];
+for(var j=0;j<CLINICIANS.length;j++){
+var x=CLINICIANS[j];
+if(x.id===s.clinicianId||x.id===plan.superviseeId) continue;
+if(x.clinics.indexOf(plan.clinicId)<0) continue;
+if(x.workDays.indexOf(dn)<0) continue;
+var absent=false;
+for(var k=0;k<absences.length;k++){if(absences[k].clinicianId===x.id&&absences[k].date===s.date){absent=true;break;}}
+if(!absent) available.push(x);
+}
+s.reallocs.push({plan:plan,clinic:c2,supervisee:supervisee,available:available,chosenId:available.length?available[0].id:null});
+}
+s.stage=“review”; renderSickday();
+}
+
+function confirmSick(){
+var s=sickState;
+absences.push({id:uid(),clinicianId:s.clinicianId,date:s.date,type:s.type});
+for(var i=0;i<s.reallocs.length;i++){
+var r=s.reallocs[i];
+if(!r.chosenId) continue;
+for(var j=0;j<plans.length;j++){if(plans[j].id===r.plan.id){plans[j].supervisorId=r.chosenId;break;}}
+}
+var name=getClin(s.clinicianId)?getClin(s.clinicianId).name:””;
+var count=0; for(var i=0;i<s.reallocs.length;i++){if(s.reallocs[i].chosenId)count++;}
+markUnsaved();
+showToast(name+” marked absent - “+count+” session(s) reallocated”);
+sickState={clinicianId:””,date:todayStr(),type:“sick”,stage:“form”,reallocs:[]};
+renderSickday();
+}
+function deleteAbsence(id){var keep=[];for(var i=0;i<absences.length;i++){if(absences[i].id!==id)keep.push(absences[i]);}absences=keep;markUnsaved();renderSickday();}
+
+// LOG SESSION
+var logState={superviseeId:””,planId:””,date:todayStr(),notes:””};
+
+function renderLog(){
+var ls=logState;
+var clinOpts=’<option value="">Select clinician…</option>’;
+for(var i=0;i<CLINICIANS.length;i++) clinOpts+=’<option value=”’+CLINICIANS[i].id+’”’+(CLINICIANS[i].id===ls.superviseeId?” selected”:””)+’>’+esc(CLINICIANS[i].name)+’</option>’;
+var pending=[];
+if(ls.superviseeId){for(var i=0;i<plans.length;i++){if(plans[i].superviseeId===ls.superviseeId&&!isPlanDone(plans[i].id))pending.push(plans[i]);}}
+var sessOpts=’<option value="">Select planned session…</option>’;
+for(var i=0;i<pending.length;i++){
+var p=pending[i]; var c=getCl(p.clinicId); var sv=getClin(p.supervisorId);
+sessOpts+=’<option value=”’+p.id+’”’+(p.id===ls.planId?” selected”:””)+’>’+(c?c.name:””)+(p.plannedDate?” - “+fmtDate(p.plannedDate):””)+” - Supervisor: “+(sv?sv.name:“TBC”)+’</option>’;
+}
+var recent=completions.slice().sort(function(a,b){return b.completedDate.localeCompare(a.completedDate);}).slice(0,20);
+var h=saveBanner();
+h+=’<h1 class="page-title">Log Completed Session</h1><p class="page-sub">Record a supervision session as completed.</p>’;
+h+=’<div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start">’;
+h+=’<div class="card"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:18px">Record Session</div>’;
+h+=’<div class="fgroup"><label class="lbl">Supervisee</label><select class="inp" onchange="logState.superviseeId=this.value;logState.planId=\'\';renderLog()">’+clinOpts+’</select></div>’;
+h+=’<div class="fgroup"><label class="lbl">Clinic Session</label><select class=“inp”’+(ls.superviseeId?””:” disabled”)+’ onchange=“logState.planId=this.value”>’+sessOpts+’</select>’+(ls.superviseeId&&pending.length===0?’<p style="font-size:12px;color:#94a3b8;margin-top:4px">No pending sessions.</p>’:””)+’</div>’;
+h+=’<div class="fgroup"><label class="lbl">Date Completed</label><input type="date" class="inp" value="'+ls.date+'" onchange="logState.date=this.value"></div>’;
+h+=’<div class="fgroup"><label class="lbl">Notes (optional)</label><textarea class="inp" rows="3" style="resize:vertical" placeholder="Any notes..." oninput="logState.notes=this.value">’+esc(ls.notes)+’</textarea></div>’;
+h+=’<button class=“btn btn-g” style=“width:100%”’+(ls.planId?””:” disabled”)+’ onclick=“logSession()”>Mark as Complete</button></div>’;
+h+=’<div class="card"><div style="font-size:15px;font-weight:600;color:#0d2b4e;margin-bottom:16px">Completion Log</div>’;
+if(recent.length===0){h+=’<div style="text-align:center;color:#94a3b8;padding:40px 0;font-size:14px">No sessions logged yet.</div>’;}
+else{
+h+=’<div style="overflow-x:auto"><table><thead><tr><th>Supervisee</th><th>Clinic</th><th>Supervisor</th><th>Date</th><th>Notes</th></tr></thead><tbody>’;
+for(var i=0;i<recent.length;i++){
+var comp=recent[i]; var sv=getClin(comp.superviseeId); var sp=getClin(comp.supervisorId); var c2=getCl(comp.clinicId);
+h+=’<tr><td style="font-weight:500">’+esc(sv?sv.name:””)+’</td><td>’+esc(c2?c2.name:””)+’</td><td>’+esc(sp?sp.name:””)+’</td><td><span class="date-chip">’+fmtDate(comp.completedDate)+’</span></td><td style="color:#64748b;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">’+esc(comp.notes||”-”)+’</td></tr>’;
+}
+h+=’</tbody></table></div>’;
+}
+h+=’</div></div>’;
+document.getElementById(“view-log”).innerHTML=h;
+}
+
+function logSession(){
+var ls=logState; if(!ls.planId) return;
+var plan=null; for(var i=0;i<plans.length;i++){if(plans[i].id===ls.planId){plan=plans[i];break;}}
+if(!plan) return;
+completions.push({id:uid(),planId:ls.planId,superviseeId:plan.superviseeId,clinicId:plan.clinicId,supervisorId:plan.supervisorId,completedDate:ls.date,notes:ls.notes});
+markUnsaved();showToast(“Session logged successfully”);
+logState.planId=””;logState.notes=””;renderLog();
+}
+
+// MATRIX
+function renderMatrix(){
+var h=’<h1 class="page-title">Supervision Matrix</h1>’;
+h+=’<p class="page-sub" style="margin-bottom:18px">’;
+h+=’<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><span style="display:inline-block;width:13px;height:13px;background:#16a34a;border-radius:3px"></span>Completed</span>’;
+h+=’<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><span style="display:inline-block;width:13px;height:13px;background:#3b82f6;border-radius:3px"></span>Scheduled</span>’;
+h+=’<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><span style="display:inline-block;width:13px;height:13px;background:#fbbf24;border-radius:3px"></span>Planned (no date)</span>’;
+h+=’<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><span style="display:inline-block;width:13px;height:13px;background:#e2e8f0;border-radius:3px"></span>Not planned</span>’;
+h+=’<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:13px;height:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:3px"></span>N/A</span></p>’;
+h+=’<div class="card" style="padding:20px 0"><div class="matrix-wrap"><table><thead><tr>’;
+h+=’<th class="sticky-col" style="padding:8px 16px 8px 20px;min-width:175px;font-size:13px;color:#0d2b4e;background:#fff">Clinician</th>’;
+for(var i=0;i<CLINICS.length;i++){
+h+=’<th style="padding:0 4px 8px;text-align:center;height:110px;vertical-align:bottom"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:11.5px;color:#64748b;font-weight:600">’+esc(CLINICS[i].name)+’</div></th>’;
+}
+h+=’<th style="padding:8px 20px;text-align:right;font-size:12px;color:#64748b;min-width:65px">Done</th></tr></thead><tbody>’;
+for(var ci=0;ci<CLINICIANS.length;ci++){
+var c=CLINICIANS[ci]; var bg=ci%2===0?”#fff”:”#fafbfc”;
+var done=0; for(var i=0;i<completions.length;i++){if(completions[i].superviseeId===c.id)done++;}
+h+=’<tr><td class="sticky-col" style="padding:10px 16px 10px 20px;font-weight:600;font-size:13px;background:'+bg+'">’+esc(c.name)+’</td>’;
+for(var cli=0;cli<CLINICS.length;cli++){
+var c2=CLINICS[cli]; var does=c.clinics.indexOf(c2.id)>=0;
+if(!does){h+=’<td style="padding:10px 6px;text-align:center;background:'+bg+'"><div style="width:22px;height:22px;margin:auto;background:#f8fafc;border:1px solid #f1f5f9;border-radius:5px"></div></td>’;continue;}
+var plan=null; for(var i=0;i<plans.length;i++){if(plans[i].superviseeId===c.id&&plans[i].clinicId===c2.id){plan=plans[i];break;}}
+var isDone=plan&&isPlanDone(plan.id);
+var isSched=plan&&!isDone&&plan.plannedDate;
+var isPlanned=plan&&!isDone&&!plan.plannedDate;
+var col=isDone?”#16a34a”:isSched?”#3b82f6”:isPlanned?”#fbbf24”:”#e2e8f0”;
+var txt=isDone?“V”:isSched?”.”:isPlanned?”-”:””;
+var title=isDone?“Completed”:isSched?“Scheduled: “+fmtDate(plan.plannedDate):isPlanned?“Planned (no date)”:“Not yet planned”;
+h+=’<td style="padding:10px 6px;text-align:center;background:'+bg+'" title="'+esc(title)+'"><div style=“width:22px;height:22px;margin:auto;border-radius:5px;display:flex;align-items:center;justify-content:center;background:’+col+’;color:’+(isDone||isSched?”#fff”:”#374151”)+’;font-size:12px;font-weight:700”>’+txt+’</div></td>’;
+}
+h+=’<td style=“padding:10px 20px;text-align:right;font-weight:600;font-size:13px;color:’+(done>0?”#16a34a”:”#94a3b8”)+’;background:’+bg+’”>’+done+’/’+c.clinics.length+’</td></tr>’;
+}
+h+=’</tbody></table></div></div>’;
+document.getElementById(“view-matrix”).innerHTML=h;
+}
+
+// INIT
+renderDashboard();
+</script>
+
+</body>
+</html>
